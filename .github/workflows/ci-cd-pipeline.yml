@@ -1,3 +1,4 @@
+# Optimize for faster execution and better caching
 name: CI/CD Pipeline
 
 on:
@@ -22,6 +23,14 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
+
       - name: Install dependencies
         run: |
           if [ -f package-lock.json ]; then
@@ -38,7 +47,6 @@ jobs:
 
   unit-tests:
     runs-on: ubuntu-latest
-    needs: build
 
     steps:
       - name: Check out repository
@@ -49,6 +57,14 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      - name: Cache npm dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-npm-
 
       - name: Install dependencies
         run: |
@@ -64,7 +80,22 @@ jobs:
       - name: Finish unit tests step
         run: echo "Unit tests completed successfully."
 
-  deploy:
+  deploy-staging:
+    needs: [build, unit-tests]
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Deploy to staging
+        run: echo "Deploying to staging environment..."
+
+      - name: Finish staging deployment step
+        run: echo "Staging deployment completed successfully."
+
+  deploy-production:
     needs: [build, unit-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -73,8 +104,8 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Deploy application
-        run: echo "Deploying application..."
+      - name: Deploy to production
+        run: echo "Deploying to production environment..."
 
-      - name: Finish deployment step
-        run: echo "Deployment step completed successfully."
+      - name: Finish production deployment step
+        run: echo "Production deployment completed successfully."
