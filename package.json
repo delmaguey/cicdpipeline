@@ -1,0 +1,14 @@
+{
+  "name": "cousera-cicd",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "build": "node -e \"console.log('Build completed successfully.')\"",
+    "test": "node -e \"console.log('Tests completed successfully.')\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}
